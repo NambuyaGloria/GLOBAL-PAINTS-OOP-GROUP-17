@@ -1,6 +1,6 @@
 """
-TESTS FOR: StockArrival, StockIn, DamagedStock, InventoryService          OWNER: Member 2
-Use the 1000 / 950 / 100 example from docs/HOW_IT_WORKS.md.
+TESTS FOR: StockArrival, StockIn, DamagedStock, InventoryService          OWNER: Member 2          FILE: tests/test_m2.py
+Use the 1000 / 950 / 100 example from the README.
 
 HOW TO WRITE EACH TEST (3 steps):
     1. GIVEN   - make the objects you need
@@ -8,21 +8,19 @@ HOW TO WRITE EACH TEST (3 steps):
     3. EXPECT  - check the result:  self.assertEqual(a, b)   or   with self.assertRaises(ValidationError): ...
 Then delete the self.skipTest(...) line.
 
-RUN THIS FILE:  python -m unittest m2_warehouse.test_warehouse      (from the Global_Paints_System folder)
-RUN ALL TESTS:  python -m unittest discover -p "test_*.py"
+RUN THIS FILE:  python -m unittest tests.test_m2      (from the global_paints folder)
+RUN ALL TESTS:  python -m unittest discover -s tests -t .
 """
 import unittest
 
 # Add your imports here when the classes exist:
-# from m2_warehouse.stock_arrival import StockArrival
-# from m2_warehouse.inventory_service import InventoryService
-# from m1_procurement.supplier import Supplier   (to make an Approved requisition in setUp)
-# from m1_procurement.requisition import Requisition
-# from m3_storage.product import Product
-# from shared.errors import ValidationError, IllegalStateError, InsufficientStockError
+# from m2_warehouse import StockArrival, InventoryService
+# from m1_procurement import Supplier, Requisition   (to make an Approved requisition in setUp)
+# from m3_storage import Product
+# from errors import ValidationError, IllegalStateError, InsufficientStockError
 
 
-class WarehouseTests(unittest.TestCase):
+class M2Tests(unittest.TestCase):
 
     def setUp(self):
         # TODO (optional): make objects that many tests need. Runs before EACH test.

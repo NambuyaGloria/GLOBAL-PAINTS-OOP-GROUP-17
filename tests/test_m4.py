@@ -1,5 +1,5 @@
 """
-TESTS FOR: StockOutItem, StockOut, Sale, BranchTransfer          OWNER: Member 4
+TESTS FOR: StockOutItem, StockOut, Sale, BranchTransfer          OWNER: Member 4          FILE: tests/test_m4.py
 
 HOW TO WRITE EACH TEST (3 steps):
     1. GIVEN   - make the objects you need
@@ -7,22 +7,20 @@ HOW TO WRITE EACH TEST (3 steps):
     3. EXPECT  - check the result:  self.assertEqual(a, b)   or   with self.assertRaises(ValidationError): ...
 Then delete the self.skipTest(...) line.
 
-RUN THIS FILE:  python -m unittest m4_stockout.test_stockout      (from the Global_Paints_System folder)
-RUN ALL TESTS:  python -m unittest discover -p "test_*.py"
+RUN THIS FILE:  python -m unittest tests.test_m4      (from the global_paints folder)
+RUN ALL TESTS:  python -m unittest discover -s tests -t .
 """
 import unittest
 
 # Add your imports here when the classes exist:
-# from m4_stockout.stock_out import StockOut
-# from m4_stockout.sale import Sale
-# from m4_stockout.branch_transfer import BranchTransfer
-# from m5_distribution.customer import Customer
-# from m2_warehouse.inventory_service import InventoryService   (needed to test process())
-# from m3_storage.product import Product
-# from shared.errors import ValidationError, IllegalStateError, InsufficientStockError
+# from m4_stockout import StockOut, Sale, BranchTransfer
+# from m5_distribution import Customer
+# from m2_warehouse import InventoryService   (needed to test process())
+# from m3_storage import Product
+# from errors import ValidationError, IllegalStateError, InsufficientStockError
 
 
-class StockoutTests(unittest.TestCase):
+class M4Tests(unittest.TestCase):
 
     def setUp(self):
         # TODO (optional): make objects that many tests need. Runs before EACH test.
@@ -98,6 +96,18 @@ class StockoutTests(unittest.TestCase):
         # GIVEN:  a dispatched transfer of 30 from stock 100
         # DO:     confirm_receipt(...)
         # EXPECT: Namanve stock is still 70
+        self.skipTest("TODO: write this test")
+
+    def test_item_line_total(self):
+        # GIVEN:  StockOutItem(product, 5, 200)
+        # DO:     get_line_total()
+        # EXPECT: 1000
+        self.skipTest("TODO: write this test")
+
+    def test_item_zero_quantity(self):
+        # GIVEN:  quantity = 0
+        # DO:     create the StockOutItem
+        # EXPECT: ValidationError
         self.skipTest("TODO: write this test")
 
 

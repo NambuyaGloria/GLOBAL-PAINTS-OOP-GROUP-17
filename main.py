@@ -1,11 +1,18 @@
 """
-main          OWNER: Member 5          BUILD ROUND: 6 (build LAST)
+main.py          OWNER: Member 5          BUILD LAST
 
 WHAT IT IS:
     The story we run in the presentation: order paint, receive it, check it, store it,
     sell some, send some to Kireka, deliver. It only CALLS the services. No rules here.
 
-RUN IT:  python main.py     (from the Global_Paints_System folder)
+RUN IT:  python main.py     (from the global_paints folder)
+
+IMPORT WHAT YOU NEED, for example:
+    from m3_storage import Product
+    from m1_procurement import ProcurementService
+    from m2_warehouse import InventoryService
+    from m5_distribution import Customer, DistributionService
+    from m6_fleet import Vehicle, Driver, FleetService
 """
 
 

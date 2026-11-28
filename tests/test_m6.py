@@ -1,5 +1,5 @@
 """
-TESTS FOR: Vehicle, Driver, Delivery, FleetService          OWNER: Member 6
+TESTS FOR: Vehicle, Driver, Delivery, FleetService          OWNER: Member 6          FILE: tests/test_m6.py
 
 HOW TO WRITE EACH TEST (3 steps):
     1. GIVEN   - make the objects you need
@@ -7,22 +7,19 @@ HOW TO WRITE EACH TEST (3 steps):
     3. EXPECT  - check the result:  self.assertEqual(a, b)   or   with self.assertRaises(ValidationError): ...
 Then delete the self.skipTest(...) line.
 
-RUN THIS FILE:  python -m unittest m6_fleet.test_fleet      (from the Global_Paints_System folder)
-RUN ALL TESTS:  python -m unittest discover -p "test_*.py"
+RUN THIS FILE:  python -m unittest tests.test_m6      (from the global_paints folder)
+RUN ALL TESTS:  python -m unittest discover -s tests -t .
 """
 import unittest
 
 # Add your imports here when the classes exist:
 # from datetime import date, datetime, timedelta
-# from m6_fleet.vehicle import Vehicle
-# from m6_fleet.driver import Driver
-# from m6_fleet.delivery import Delivery
-# from m6_fleet.fleet_service import FleetService
-# from m4_stockout.sale import Sale   (Delivery needs a processed StockOut)
-# from shared.errors import ValidationError, IllegalStateError, InsufficientStockError
+# from m6_fleet import Vehicle, Driver, Delivery, FleetService
+# from m4_stockout import Sale   (Delivery needs a processed StockOut)
+# from errors import ValidationError, IllegalStateError, InsufficientStockError
 
 
-class FleetTests(unittest.TestCase):
+class M6Tests(unittest.TestCase):
 
     def setUp(self):
         # TODO (optional): make objects that many tests need. Runs before EACH test.

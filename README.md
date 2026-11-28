@@ -3,37 +3,78 @@
 ## 1. What are we building?
 A system for Global Paints (Namanve). It follows paint from ORDER, to ARRIVAL, to CHECKING for damage,
 to STORAGE, to SELLING or SENDING to Kireka, to DELIVERY.
-Read docs/HOW_IT_WORKS.md first (3 minutes). It explains it with one example.
 
-## 2. Each person has their own folder
-| Member | Open this folder | Your job |
-|---|---|---|
-| 1 | m1_procurement/ | Ordering paint: suppliers and orders |
-| 2 | m2_warehouse/ | Receiving paint, checking damage, posting to stock |
-| 3 | m3_storage/ | Product, Storage (stock count) and the basics. Build first! |
-| 4 | m4_stockout/ | Paint leaving: StockOut, Sale, BranchTransfer |
-| 5 | m5_distribution/ | Customers, the sales manager, and the demo (main.py) |
-| 6 | m6_fleet/ | Vehicles, drivers and deliveries |
+## 2. The story (one example with numbers)
+1. ORDER      We ask a supplier for 1000 tins.            -> Requisition (Draft, Submitted, Approved)
+2. ARRIVE     The truck brings 950 tins.                  -> StockArrival: 50 are MISSING
+3. CHECK      100 tins are damaged.                       -> 100 go to DamagedStock, 850 go to StockIn and Storage +850
+4. SELL       A customer buys 200 tins.                   -> Sale. Storage -200. We earn money.
+5. TRANSFER   We send 300 tins to our Kireka branch.      -> BranchTransfer. Storage -300. No money (not a sale).
+6. DELIVER    A driver takes the sale in a vehicle.       -> Delivery (we check permit and insurance first)
+7. NOW        850 - 200 - 300 = 350 tins left in Storage.
 
-Inside your folder:
-- README.md  tells you your job, your files, and what you need from others
-- the code files for your part (each one explains itself at the top)
-- your test file
+The one inheritance:   StockOut (parent)  ->  Sale  and  BranchTransfer  (children)
+Both children have process() and get_total_value() but each does them differently. That is polymorphism.
 
-Also: `shared/errors.py` (already done, everyone uses it) and `main.py` (Member 5, last).
+## 3. Files and who owns them
+    global_paints/
+    +-- README.md              this file
+    +-- errors.py              the 3 shared errors (already done)
+    +-- main.py                the demo story (Member 5, last)
+    +-- m1_procurement.py      MEMBER 1:  Supplier, RequisitionItem, Requisition, ProcurementService
+    +-- m2_warehouse.py        MEMBER 2:  StockArrival, StockIn, DamagedStock, InventoryService
+    +-- m3_storage.py          MEMBER 3:  Product, Role, Storage, User     (ALREADY FINISHED)
+    +-- m4_stockout.py         MEMBER 4:  StockOutItem, StockOut, Sale, BranchTransfer
+    +-- m5_distribution.py     MEMBER 5:  Customer, DistributionService
+    +-- m6_fleet.py            MEMBER 6:  Vehicle, Driver, Delivery, FleetService
+    +-- tests/                 test_m1.py ... test_m6.py (one per member) and test_full_flow.py
 
-## 3. Order to build
-Some classes use others, so build in rounds. The round is written at the top of each file.
+You edit ONLY your own file and your own test file. That way git never has conflicts.
 
+## 4. How to work (4 steps)
+1. Open YOUR file. The top tells you your job, what you need from others, and what others need from you.
+2. Go to the first class. Read its sections: WHAT IT IS, EXPECTED BEHAVIOUR, STEPS, DONE WHEN. Follow the STEPS and replace each `# TODO` with code (copy the pattern in section 6).
+3. Write that class's tests in your test file and run them.
+4. Commit. Then do the next class.
+
+## 5. Order to build
 | Round | Build these |
 |---|---|
-| 1 | Product, Role, Supplier, Customer, Vehicle, Driver  (they use nothing) |
-| 2 | User, RequisitionItem, Storage, StockOutItem |
+| 1 | Product (done), Role (done), Supplier, Customer, Vehicle, Driver |
+| 2 | Storage (done), User (done), RequisitionItem, StockOutItem |
 | 3 | Requisition, StockArrival, StockOut |
 | 4 | StockIn, DamagedStock, Sale, BranchTransfer, Delivery |
-| 5 | The four services (the files ending in _service.py) |
-| 6 | main.py and m5_distribution/test_full_flow.py |
+| 5 | The four services (ProcurementService, InventoryService, DistributionService, FleetService) |
+| 6 | main.py and tests/test_full_flow.py |
 
-## 4. Run (from inside the Global_Paints_System folder)
+Member 3's file is finished, so everyone can use Product and Storage right now.
+If a class you need is not ready, write yours from the notes in its section and test it later.
+
+## 6. The pattern to copy
+    from errors import ValidationError, IllegalStateError
+
+    class Example:
+        def __init__(self, name, price):
+            if name.strip() == "":
+                raise ValidationError("Name cannot be empty")     # check first
+            if price < 0:
+                raise ValidationError("Price cannot be negative")
+            self.__name = name                                    # two underscores = private
+            self.__price = price
+            self.__status = "Draft"
+
+        @property
+        def name(self):                                           # others can READ it
+            return self.__name
+
+        def submit(self):                                         # change status only in allowed steps
+            if self.__status != "Draft":
+                raise IllegalStateError("Only a Draft can be submitted")
+            self.__status = "Submitted"
+
+Remember: check before you store. Things you can calculate (shortage, line total) are methods, not stored.
+Never print inside a class. Only main.py prints.
+
+## 7. Run (from inside the global_paints folder)
     python main.py
-    python -m unittest discover -p "test_*.py"
+    python -m unittest discover -s tests -t .

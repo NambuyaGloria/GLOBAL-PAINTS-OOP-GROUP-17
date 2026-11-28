@@ -1,5 +1,5 @@
 """
-errors          OWNER: Member 3          BUILD ROUND: 0 (ALREADY DONE, do not change)
+errors.py          ALREADY DONE (do not change)
 
 WHAT IT IS:
     Three error types the whole group uses, so every class complains in the same way.
@@ -10,7 +10,7 @@ WHEN TO USE WHICH:
     InsufficientStockError  asking for more stock than we have
 
 HOW TO USE IT:
-    from shared.errors import ValidationError
+    from errors import ValidationError
     raise ValidationError("name cannot be empty")
 """
 

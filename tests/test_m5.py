@@ -1,5 +1,5 @@
 """
-TESTS FOR: Customer, DistributionService          OWNER: Member 5
+TESTS FOR: Customer, DistributionService          OWNER: Member 5          FILE: tests/test_m5.py
 
 HOW TO WRITE EACH TEST (3 steps):
     1. GIVEN   - make the objects you need
@@ -7,20 +7,19 @@ HOW TO WRITE EACH TEST (3 steps):
     3. EXPECT  - check the result:  self.assertEqual(a, b)   or   with self.assertRaises(ValidationError): ...
 Then delete the self.skipTest(...) line.
 
-RUN THIS FILE:  python -m unittest m5_distribution.test_distribution      (from the Global_Paints_System folder)
-RUN ALL TESTS:  python -m unittest discover -p "test_*.py"
+RUN THIS FILE:  python -m unittest tests.test_m5      (from the global_paints folder)
+RUN ALL TESTS:  python -m unittest discover -s tests -t .
 """
 import unittest
 
 # Add your imports here when the classes exist:
-# from m5_distribution.customer import Customer
-# from m5_distribution.distribution_service import DistributionService
-# from m2_warehouse.inventory_service import InventoryService
-# from m3_storage.product import Product
-# from shared.errors import ValidationError, IllegalStateError, InsufficientStockError
+# from m5_distribution import Customer, DistributionService
+# from m2_warehouse import InventoryService
+# from m3_storage import Product
+# from errors import ValidationError, IllegalStateError, InsufficientStockError
 
 
-class DistributionTests(unittest.TestCase):
+class M5Tests(unittest.TestCase):
 
     def setUp(self):
         # TODO (optional): make objects that many tests need. Runs before EACH test.

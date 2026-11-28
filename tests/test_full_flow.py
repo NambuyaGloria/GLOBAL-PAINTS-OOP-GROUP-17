@@ -1,5 +1,5 @@
 """
-TESTS FOR: the whole story, order to delivery (what main.py does)          OWNER: Member 5
+TESTS FOR: the whole story, order to delivery (what main.py does)          OWNER: Member 5          FILE: tests/test_full_flow.py
 Do this LAST, after everyone's classes work.
 
 HOW TO WRITE EACH TEST (3 steps):
@@ -8,17 +8,17 @@ HOW TO WRITE EACH TEST (3 steps):
     3. EXPECT  - check the result:  self.assertEqual(a, b)   or   with self.assertRaises(ValidationError): ...
 Then delete the self.skipTest(...) line.
 
-RUN THIS FILE:  python -m unittest m5_distribution.test_full_flow      (from the Global_Paints_System folder)
-RUN ALL TESTS:  python -m unittest discover -p "test_*.py"
+RUN THIS FILE:  python -m unittest tests.test_full_flow      (from the global_paints folder)
+RUN ALL TESTS:  python -m unittest discover -s tests -t .
 """
 import unittest
 
 # Add your imports here when the classes exist:
-# from m1_procurement.procurement_service import ProcurementService
-# from m2_warehouse.inventory_service import InventoryService
-# from m5_distribution.distribution_service import DistributionService
-# from m6_fleet.fleet_service import FleetService
-# from shared.errors import ValidationError, IllegalStateError, InsufficientStockError
+# from m1_procurement import ProcurementService
+# from m2_warehouse import InventoryService
+# from m5_distribution import DistributionService
+# from m6_fleet import FleetService
+# from errors import ValidationError, IllegalStateError, InsufficientStockError
 
 
 class FullFlowTests(unittest.TestCase):
