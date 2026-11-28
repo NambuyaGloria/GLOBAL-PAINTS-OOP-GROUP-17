@@ -35,6 +35,8 @@ HOW TO WORK:
     4. Commit. Then do the next class.
 """
 from abc import ABC, abstractmethod
+from errors import IllegalStateError, ValidationError
+from m5_distribution import Customer
 
 # Import what you need from other members' files, for example:
 # from m3_storage import Product
@@ -77,13 +79,33 @@ class StockOutItem:
     """
 
     def __init__(self, product, quantity, unit_price):
-        # TODO: store each attribute as private and check the rules.
-        pass
+        self.__product = product
+        self.__quantity = quantity
+        self.__unit_price = unit_price
+
+        # Check the rules
+        if self.__quantity <= 0:
+            raise ValidationError("Quantity must be more than 0")
+        if self.__unit_price is not None and self.__unit_price < 0:
+            raise ValidationError("Unit price cannot be negative")
+
+    @property
+    def product(self):
+        return self.__product
+
+    @property
+    def quantity(self):
+        return self.__quantity
+
+    @property
+    def unit_price(self):
+        return self.__unit_price
 
     def get_line_total(self):
         # TODO: quantity x price (0 if no price)
-        pass
-
+        if self.__unit_price is None:
+            return 0
+        return self.__quantity * self.__unit_price
 # =====================================================================
 # StockOut      (build round 3)
 # =====================================================================
@@ -136,11 +158,20 @@ class StockOut(ABC):
     """
 
     def __init__(self, stock_out_id, transaction_date, authorized_by):
+        self.__stock_out_id = stock_out_id
+        self.__transaction_date = transaction_date
+        self.__authorized_by = authorized_by
+        self.__items = []
+        self.__released = False
         # TODO: store each attribute as private and check the rules.
         pass
 
     def add_item(self, product, quantity, unit_price=None):
-        # TODO: add a line
+        if self.__released:
+            raise IllegalStateError("Cannot add items after release")
+        item = StockOutItem(product, quantity, unit_price)
+        self.__items.append(item)
+        # TODO: add a line to append the item to the private items list
         pass
 
     @abstractmethod
@@ -154,18 +185,21 @@ class StockOut(ABC):
         pass
 
     def is_released(self):
-        # TODO: True once processed
-        pass
+        return self.__released
 
     def get_items(self):
-        # TODO: return a COPY of the items list
-        pass
+        return self.__items.copy()
 
     def _check_can_process(self):
+        if self.__released:
+            raise IllegalStateError("Cannot process: already released")
+        if not self.__items:
+            raise IllegalStateError("Cannot process: no items")
         # TODO: raise IllegalStateError if already released or there are no items
-        pass
 
     def _mark_released(self):
+        self.__released = True
+        return self.__released
         # TODO: set released to True (the children call this at the end of process)
         pass
 
@@ -210,21 +244,30 @@ class Sale(StockOut):
     """
 
     def __init__(self, stock_out_id, transaction_date, authorized_by, customer):
+        super().__init__(stock_out_id, transaction_date, authorized_by)
+        if not isinstance(customer, Customer):
+            raise ValidationError("A sale must have a valid customer.")
+        self.__customer = customer
         # TODO: store each attribute as private and check the rules.
         # TODO: call super().__init__(stock_out_id, transaction_date, authorized_by) first.
-        pass
+
 
     def process(self, inventory_service):
         # TODO: take the stock out and mark it done
-        pass
+        self._check_can_process()
+        inventory_service.release_items(self.get_items())
+        self._mark_released()
 
     def get_total_value(self):
         # TODO: the money from the sale (sum of line totals)
-        pass
+        total_value = sum(item.get_line_total() for item in self.get_items())
+        return total_value
 
-    def add_item(self, product, quantity, unit_price):
+    def add_item(self, product, quantity, unit_price=None):
         # TODO: same as the parent, but the price is REQUIRED
-        pass
+        if unit_price is None:
+            raise ValidationError("A sale item must have a price.")
+        super().add_item(product, quantity, unit_price)
 
 # =====================================================================
 # BranchTransfer      (build round 4)
@@ -272,17 +315,34 @@ class BranchTransfer(StockOut):
 
     def __init__(self, stock_out_id, transaction_date, authorized_by, destination_branch):
         # TODO: store each attribute as private and check the rules.
-        # TODO: call super().__init__(stock_out_id, transaction_date, authorized_by) first.
-        pass
+        super().__init__(stock_out_id, transaction_date, authorized_by)
+        if not destination_branch:
+            raise ValidationError("Destination branch cannot be empty.")
+        self.__destination_branch = destination_branch
+        self.__transfer_status = "Pending"
+
+    @property
+    def transfer_status(self):
+        return self.__transfer_status
+
+    def add_item(self, product, quantity, unit_price=None):
+        super().add_item(product, quantity, None)
 
     def process(self, inventory_service):
         # TODO: take the stock out and set status to Dispatched
-        pass
+        self._check_can_process()
+        inventory_service.release_items(self.get_items())
+        self._mark_released()
+        self.__transfer_status = "Dispatched"
 
     def confirm_receipt(self, received_by, date_received):
         # TODO: Dispatched -> Received
-        pass
+        if self.__transfer_status != "Dispatched":
+            raise IllegalStateError("Receipt can only be confirmed after dispatch.")
+        self.__received_by = received_by
+        self.__date_received = date_received
+        self.__transfer_status = "Received"
 
     def get_total_value(self):
         # TODO: always 0 (a transfer is not revenue)
-        pass
+        return 0
