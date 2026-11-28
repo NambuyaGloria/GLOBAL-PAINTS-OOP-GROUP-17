@@ -41,6 +41,9 @@ HOW TO WORK:
 # =====================================================================
 # StockArrival      (build round 3)
 # =====================================================================
+from errors import IllegalStateError, ValidationError
+
+
 class StockArrival:
     """
     WHAT IT IS:
@@ -98,38 +101,67 @@ class StockArrival:
 
     def __init__(self, arrival_id, requisition_item, quantity_expected, quantity_received, received_by, brought_by, date_delivered, remarks):
         # TODO: store each attribute as private and check the rules.
+        self._arrival_id = arrival_id
+        self._requisition_item = requisition_item
+        self._quantity_expected = quantity_expected
+        self._quantity_received = quantity_received
+        self._received_by = received_by
+        self._brought_by = brought_by
+        self._date_delivered = date_delivered
+        self._remarks = remarks
+        self._inspection_status = "Pending"
+        self._stock_in_records = []
+        self._damaged_stock_records = []
         pass
 
     def get_shortage(self):
         # TODO: expected minus received, never below 0
+        shortage = self._quantity_expected - self._quantity_received
+        return max(shortage, 0)
         pass
 
     def set_inspection_status(self, status):
         # TODO: set after checking, ONCE only
+        if self._inspection_status == "Pending":
+            self._inspection_status = status
+        else:
+            raise IllegalStateError("Inspection status can only be set once.")
+        self._inspection_status = status
         pass
 
     def get_accepted_quantity(self):
         # TODO: total good tins (from StockIn records)
+        total_accepted = sum(stock_in.quantity for stock_in in self._stock_in_records)
+        return total_accepted
         pass
 
     def get_damaged_quantity(self):
         # TODO: total damaged tins (from DamagedStock records)
+        total_damaged = sum(damaged.quantity for damaged in self._damaged_stock_records)
+        return total_damaged
         pass
 
     def is_balanced(self):
         # TODO: True if accepted + damaged = received
-        pass
+        return self.get_accepted_quantity() + self.get_damaged_quantity() == self._quantity_received
+    pass
 
     def get_product(self):
         # TODO: return the product (from the requisition item)
+        self._requisition_item.get_product()
+        return self._requisition_item.get_product()
         pass
 
     def add_stock_in(self, stock_in):
         # TODO: remember a StockIn record (called by InventoryService)
+        self._stock_in_records.append(stock_in)
+        return self._stock_in_records
         pass
 
     def add_damaged(self, damaged_stock):
         # TODO: remember a DamagedStock record (called by InventoryService)
+        self._damaged_stock_records.append(damaged_stock)
+        return self._damaged_stock_records
         pass
 
 # =====================================================================
@@ -174,14 +206,25 @@ class StockIn:
 
     def __init__(self, stock_in_id, arrival, quantity, authorized_by, date_stocked):
         # TODO: store each attribute as private and check the rules.
-        pass
+        self._stock_in_id = stock_in_id
+        self._arrival = arrival 
+        self._quantity = quantity
+        self._authorized_by = authorized_by
+        self._date_stocked = date_stocked
+        self._product = arrival.get_product()
+        if self._quantity <= 0:
+            raise ValidationError("Quantity must be a positive integer.")
 
     def get_details(self):
         # TODO: return the info as text
+        details = f"StockIn ID: {self._stock_in_id},Arrival ID: {self._arrival._arrival_id}, Quantity: {self._quantity},Authorized By: {self._authorized_by}, Date Stocked: {self._date_stocked}, Product: {self._product}"
+        return details
         pass
 
     def validate_against_arrival(self):
         # TODO: check product and quantity match the arrival
+        if self._quantity > self._arrival._quantity_received:
+            raise ValidationError("Quantity exceeds the received quantity in the arrival.")
         pass
 
 # =====================================================================
@@ -228,14 +271,26 @@ class DamagedStock:
 
     def __init__(self, damage_id, arrival, quantity_damaged, damage_description, date_recorded):
         # TODO: store each attribute as private and check the rules.
+        self._damage_id = damage_id
+        self._arrival = arrival 
+        self._quantity_damaged = quantity_damaged
+        self._damage_description = damage_description
+        self._date_recorded = date_recorded
+        self._resolution_status = "Pending"
         pass
 
     def resolve(self, resolution):
         # TODO: choose what happened to the tins
+        if self._resolution_status == "Pending":
+            self._resolution_status = resolution
+        else:
+            raise IllegalStateError("Resolution can only be set once.") 
         pass
 
     def get_details(self):
         # TODO: return the info as text
+        details = f"Damage ID: {self._damage_id}, Arrival ID: {self._arrival._arrival_id}, Quantity Damaged: {self._quantity_damaged}, Damage Description: {self._damage_description}, Date Recorded: {self._date_recorded}, Resolution Status: {self._resolution_status}"
+        return details
         pass
 
 # =====================================================================
@@ -295,28 +350,59 @@ class InventoryService:
 
     def __init__(self):
         # TODO: create the empty dictionaries / lists listed above.
+        self.products = {}
+        self.storage = {}
+        self.arrivals = {}
+        self.stock_ins = []
+        self.damaged_records = []
+        self.arrival_counter = 0
+        self.stock_in_counter = 0
+        self.damaged_counter = 0
+        self.stock_out_counter = 0
+        self.stock_outs = []
+        self.insufficient_stock_error = "Insufficient stock for one or more items."
+        self.inspection_statuses = ["Pending", "Good condition", "Partially damaged", "Fully damaged", "No goods received"]
+        self.resolution_statuses = ["Pending", "Returned to supplier", "Written off", "Reworked"]
         pass
 
     def register_product(self, product):
         # TODO: store a product and make its Storage (starts at 0)
+        if product.product_code in self.products:
+            raise ValidationError(f"Product code {product.product_code} already exists.")
+        self.products[product.product_code] = product
+        self.storage[product.product_code] = Storage(product, 0)    
         pass
 
     def record_arrival(self, requisition, product, expected, received, received_by, brought_by):
         # TODO: make a StockArrival
+        if requisition.status == "Approved":
+            raise IllegalStateError("Requisition must be approved to record an arrival.")   
         pass
 
     def inspect_and_post(self, arrival, damaged_quantity, description, authorized_by):
         # TODO: split into damaged and good, add the good to Storage, set the inspection status
+        if arrival.inspection_status == "Pending":
+            raise IllegalStateError("Arrival has already been inspected.")
         pass
 
     def release_items(self, items):
         # TODO: take stock out for a StockOut
+        stock_out = {}
+        stock_out['items'] = items
+        stock_out['stock_out_id'] = f"SO-{self.stock_out_counter}"
+        self.stock_outs.append(stock_out)
+        self.stock_out_counter += 1
         pass
 
     def get_available(self, product):
         # TODO: how many we have
-        pass
+        if product.product_code not in self.storage:
+            raise ValidationError(f"Product code {product.product_code} not found in storage.")
+        return self.storage[product.product_code].quantity
 
     def stock_report(self):
         # TODO: stock of every product
-        pass
+        report = {}
+        for product_code, storage in self.storage.items():
+            report[product_code] = storage.quantity
+        return report
