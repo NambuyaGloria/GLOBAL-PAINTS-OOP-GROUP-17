@@ -277,6 +277,7 @@ class DamagedStock:
         self._damage_description = damage_description
         self._date_recorded = date_recorded
         self._resolution_status = "Pending"
+        
         pass
 
     def resolve(self, resolution):
