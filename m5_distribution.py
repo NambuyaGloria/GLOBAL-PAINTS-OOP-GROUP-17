@@ -37,6 +37,10 @@ HOW TO WORK:
 # from m2_warehouse import InventoryService
 # (Add the import only when you use the class. If Python complains about a circular import, import inside the method.)
 
+from datetime import date
+
+from errors import ValidationError
+
 # =====================================================================
 # Customer      (build round 1)
 # =====================================================================
@@ -75,16 +79,47 @@ class Customer:
     """
 
     def __init__(self, customer_id, customer_name, phone_number, address):
-        # TODO: store each attribute as private and check the rules.
-        pass
+        if not isinstance(customer_id, str) or customer_id.strip() == "":
+            raise ValidationError("Customer ID cannot be empty")
+        if not isinstance(customer_name, str) or customer_name.strip() == "":
+            raise ValidationError("Customer name cannot be empty")
+        if not isinstance(phone_number, str) or phone_number.strip() == "":
+            raise ValidationError("Phone number cannot be empty")
+        if not isinstance(address, str) or address.strip() == "":
+            raise ValidationError("Address cannot be empty")
+
+        self.__customer_id = customer_id
+        self.__customer_name = customer_name
+        self.__phone_number = phone_number
+        self.__address = address
+
+    @property
+    def customer_id(self):
+        return self.__customer_id
+
+    @property
+    def customer_name(self):
+        return self.__customer_name
+
+    @property
+    def phone_number(self):
+        return self.__phone_number
+
+    @property
+    def address(self):
+        return self.__address
 
     def get_details(self):
-        # TODO: return the info as text
-        pass
+        return f"{self.__customer_name}, {self.__phone_number}, {self.__address}"
 
     def update_contact(self, phone_number, address):
-        # TODO: change phone and address
-        pass
+        if not isinstance(phone_number, str) or phone_number.strip() == "":
+            raise ValidationError("Phone number cannot be empty")
+        if not isinstance(address, str) or address.strip() == "":
+            raise ValidationError("Address cannot be empty")
+
+        self.__phone_number = phone_number
+        self.__address = address
 
 # =====================================================================
 # DistributionService      (build round 5)
@@ -133,29 +168,46 @@ class DistributionService:
     """
 
     def __init__(self, inventory_service):
-        # TODO: create the empty dictionaries / lists listed above.
-        pass
+        self.__inventory_service = inventory_service
+        self.__customers = {}
+        self.__processed_stock_outs = []
+        self.__stock_out_counter = 0
 
     def add_customer(self, customer):
-        # TODO: store a customer
-        pass
+        self.__customers[customer.customer_id] = customer
 
     def create_sale(self, customer, authorized_by, lines):
-        # TODO: make a Sale from (product, quantity, price) lines
-        pass
+        from m4_stockout import Sale
+
+        sale = Sale(self.__next_stock_out_id(), date.today(), authorized_by, customer)
+        for product, quantity, price in lines:
+            sale.add_item(product, quantity, price)
+        return sale
 
     def create_transfer(self, destination, authorized_by, lines):
-        # TODO: make a BranchTransfer
-        pass
+        from m4_stockout import BranchTransfer
+
+        transfer = BranchTransfer(
+            self.__next_stock_out_id(), date.today(), authorized_by, destination
+        )
+        for product, quantity in lines:
+            transfer.add_item(product, quantity)
+        return transfer
 
     def process(self, stock_out):
-        # TODO: call stock_out.process(...)
-        pass
+        stock_out.process(self.__inventory_service)
+        self.__processed_stock_outs.append(stock_out)
+        return stock_out
 
     def process_all(self, stock_outs):
-        # TODO: process a mixed list of sales and transfers in ONE loop
-        pass
+        processed = []
+        for stock_out in stock_outs:
+            processed.append(self.process(stock_out))
+        return processed
 
     def total_revenue(self):
-        # TODO: add up get_total_value() of all processed
-        pass
+        return sum(stock_out.get_total_value() for stock_out in self.__processed_stock_outs)
+
+    def __next_stock_out_id(self):
+        self.__stock_out_counter += 1
+        return f"SO-{self.__stock_out_counter:03d}"
