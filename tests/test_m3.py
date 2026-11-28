@@ -1,10 +1,10 @@
 """
-TESTS FOR: Product, Role, User, Storage          OWNER: Member 3          FILE: tests/test_m3.py
+TESTS FOR: Product, Role, User, Storage   
 
-ALREADY FINISHED. All pass.
-RUN THIS FILE:  python -m unittest tests.test_m3
-RUN ALL TESTS:  python -m unittest discover -s tests -t .
+  python -m unittest tests.test_m3
+  python -m unittest discover -s tests -t .
 """
+
 import unittest
 
 from m3_storage import Product, Role, User, Storage
