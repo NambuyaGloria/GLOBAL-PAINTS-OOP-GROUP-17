@@ -82,7 +82,7 @@ class Vehicle:
 
     def __init__(self, vehicle_id, registration_number, vehicle_type, carrying_capacity_kg, insurance_expiry_date):
         # TODO: store each attribute as private and check the rules.
-        pass
+        
 
     def is_insured(self, on_date):
         # TODO: True if insurance has not expired on that date
