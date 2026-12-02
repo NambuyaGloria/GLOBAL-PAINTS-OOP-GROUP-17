@@ -5,7 +5,7 @@ from errors import ValidationError, IllegalStateError
 
 class Vehicle:
     TYPES = ("Truck", "Jaj", "Car")
-    STATUSES = ("Available", "On delivery", "Out of service")
+    STATUSES = ("Available", "Reserved", "On delivery", "Out of service")
 
     def __init__(self, vehicle_id, registration_number, vehicle_type, carrying_capacity_kg, insurance_expiry_date):
         if str(registration_number).strip() == "":
@@ -58,7 +58,7 @@ class Vehicle:
 
 
 class Driver:
-    STATUSES = ("Available", "On delivery", "Suspended")
+    STATUSES = ("Available", "Reserved", "On delivery", "Suspended")
 
     def __init__(self, driver_id, first_name, last_name, phone_number, permit_number, permit_class, permit_expiry_date):
         for value in (first_name, last_name, permit_number):
@@ -113,7 +113,7 @@ class Driver:
 
 
 class Delivery:
-
+    
     def __init__(self, delivery_id, stock_out, vehicle, driver, destination):
         if not stock_out.is_released():
             raise IllegalStateError("The stock out must be processed before it is delivered")
@@ -182,6 +182,11 @@ class Delivery:
         self.__received_by = received_by
         self.__delivery_status = "Delivered"
 
+    def cancel(self):
+        if self.__delivery_status != "Scheduled":
+            raise IllegalStateError("Only a Scheduled delivery can be cancelled")
+        self.__delivery_status = "Cancelled"
+
     def mark_failed(self):
         if self.__delivery_status != "In transit":
             raise IllegalStateError("Only a delivery In transit can fail")
@@ -196,12 +201,19 @@ class FleetService:
         self.__deliveries = {}
 
     def add_vehicle(self, vehicle):
+        if vehicle.vehicle_id in self.__vehicles:
+            raise ValidationError(f"Vehicle ID {vehicle.vehicle_id} already exists")
         for v in self.__vehicles.values():
             if v.registration_number == vehicle.registration_number:
                 raise ValidationError(f"Registration {vehicle.registration_number} already exists")
         self.__vehicles[vehicle.vehicle_id] = vehicle
 
     def add_driver(self, driver):
+        if driver.driver_id in self.__drivers:
+            raise ValidationError(f"Driver ID {driver.driver_id} already exists")
+        for existing in self.__drivers.values():
+            if existing.permit_number == driver.permit_number:
+                raise ValidationError(f"Permit {driver.permit_number} is already assigned")
         self.__drivers[driver.driver_id] = driver
 
     def list_vehicles(self):
@@ -223,15 +235,41 @@ class FleetService:
         if not driver.has_valid_permit(on_date):
             raise IllegalStateError(f"Driver {driver.get_full_name()} permit has expired")
 
+    def check_documents(self, vehicle, driver, on_date):
+        if not vehicle.is_insured(on_date):
+            raise IllegalStateError(f"Vehicle {vehicle.registration_number} insurance has expired")
+        if not driver.has_valid_permit(on_date):
+            raise IllegalStateError(f"Driver {driver.get_full_name()} permit has expired")
+
+    def __has_active_delivery(self, stock_out):
+        for d in self.__deliveries.values():
+            same = d.stock_out.stock_out_id == stock_out.stock_out_id
+            if same and d.delivery_status in ("Scheduled", "In transit", "Delivered"):
+                return True
+        return False
+
     def schedule_delivery(self, stock_out, vehicle, driver, destination):
         self.check_eligibility(vehicle, driver, date.today())
+        if self.__has_active_delivery(stock_out):
+            raise IllegalStateError(f"{stock_out.stock_out_id} already has an active delivery")
         delivery_id = f"DEL-{len(self.__deliveries) + 1:03d}"
         delivery = Delivery(delivery_id, stock_out, vehicle, driver, destination)
+        vehicle.set_status("Reserved")
+        driver.set_status("Reserved")
         self.__deliveries[delivery_id] = delivery
         return delivery
 
+    def cancel_delivery(self, delivery):
+        delivery.cancel()
+        delivery.vehicle.set_status("Available")
+        delivery.driver.set_status("Available")
+
     def start_delivery(self, delivery, departure_time):
-        self.check_eligibility(delivery.vehicle, delivery.driver, departure_time.date())
+        if delivery.vehicle.vehicle_status != "Reserved":
+            raise IllegalStateError("Vehicle is not reserved for this delivery")
+        if delivery.driver.driver_status != "Reserved":
+            raise IllegalStateError("Driver is not reserved for this delivery")
+        self.check_documents(delivery.vehicle, delivery.driver, departure_time.date())
         delivery.start_delivery(departure_time)
         delivery.vehicle.set_status("On delivery")
         delivery.driver.set_status("On delivery")
