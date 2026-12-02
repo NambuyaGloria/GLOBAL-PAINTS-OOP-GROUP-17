@@ -1,30 +1,19 @@
+from datetime import date
 
-from datetime import date, datetime
+from errors import ValidationError, IllegalStateError
 
-from exceptions import ValidationError, IllegalStateError
-
-
-# =====================================================================
-# 1. VEHICLE
-# =====================================================================
 
 class Vehicle:
+    TYPES = ("Truck", "Jaj", "Car")
+    STATUSES = ("Available", "On delivery", "Out of service")
 
-    def __init__(self, vehicle_id, registration_number, vehicle_type,
-                 carrying_capacity_kg, insurance_expiry_date):
-
-        if not registration_number or not registration_number.strip():
+    def __init__(self, vehicle_id, registration_number, vehicle_type, carrying_capacity_kg, insurance_expiry_date):
+        if str(registration_number).strip() == "":
             raise ValidationError("Registration number cannot be empty")
-
-        if vehicle_type not in ["Truck", "Jaj", "Car"]:
-            raise ValidationError("Vehicle type must be Truck, Jaj or Car")
-
         if carrying_capacity_kg <= 0:
-            raise ValidationError("Carrying capacity must be greater than zero")
-
-        if not isinstance(insurance_expiry_date, date):
-            raise ValidationError("Insurance expiry date must be a date")
-
+            raise ValidationError("Capacity must be more than 0")
+        if vehicle_type not in Vehicle.TYPES:
+            raise ValidationError("Vehicle type must be Truck, Jaj or Car")
         self.__vehicle_id = vehicle_id
         self.__registration_number = registration_number
         self.__vehicle_type = vehicle_type
@@ -41,51 +30,40 @@ class Vehicle:
         return self.__registration_number
 
     @property
+    def vehicle_type(self):
+        return self.__vehicle_type
+
+    @property
+    def carrying_capacity_kg(self):
+        return self.__carrying_capacity_kg
+
+    @property
+    def insurance_expiry_date(self):
+        return self.__insurance_expiry_date
+
+    @property
     def vehicle_status(self):
         return self.__vehicle_status
 
     def is_insured(self, on_date):
-        return self.__insurance_expiry_date >= on_date
+        return on_date <= self.__insurance_expiry_date
 
     def is_available(self):
         return self.__vehicle_status == "Available"
 
     def set_status(self, status):
-
-        allowed_statuses = [
-            "Available",
-            "On delivery",
-            "Out of service"
-        ]
-
-        if status not in allowed_statuses:
+        if status not in Vehicle.STATUSES:
             raise ValidationError("Invalid vehicle status")
-
         self.__vehicle_status = status
 
 
-# =====================================================================
-# 2. DRIVER
-# =====================================================================
-
 class Driver:
+    STATUSES = ("Available", "On delivery", "Suspended")
 
-    def __init__(self, driver_id, first_name, last_name,
-                 phone_number, permit_number, permit_class,
-                 permit_expiry_date):
-
-        if not first_name or not first_name.strip():
-            raise ValidationError("First name cannot be empty")
-
-        if not last_name or not last_name.strip():
-            raise ValidationError("Last name cannot be empty")
-
-        if not permit_number or not permit_number.strip():
-            raise ValidationError("Permit number cannot be empty")
-
-        if not isinstance(permit_expiry_date, date):
-            raise ValidationError("Permit expiry date must be a date")
-
+    def __init__(self, driver_id, first_name, last_name, phone_number, permit_number, permit_class, permit_expiry_date):
+        for value in (first_name, last_name, permit_number):
+            if str(value).strip() == "":
+                raise ValidationError("Names and permit number cannot be empty")
         self.__driver_id = driver_id
         self.__first_name = first_name
         self.__last_name = last_name
@@ -100,6 +78,22 @@ class Driver:
         return self.__driver_id
 
     @property
+    def phone_number(self):
+        return self.__phone_number
+
+    @property
+    def permit_number(self):
+        return self.__permit_number
+
+    @property
+    def permit_class(self):
+        return self.__permit_class
+
+    @property
+    def permit_expiry_date(self):
+        return self.__permit_expiry_date
+
+    @property
     def driver_status(self):
         return self.__driver_status
 
@@ -107,54 +101,41 @@ class Driver:
         return f"{self.__first_name} {self.__last_name}"
 
     def has_valid_permit(self, on_date):
-        return self.__permit_expiry_date >= on_date
+        return on_date <= self.__permit_expiry_date
 
     def is_available(self):
         return self.__driver_status == "Available"
 
     def set_status(self, status):
-
-        allowed_statuses = [
-            "Available",
-            "On delivery",
-            "Suspended"
-        ]
-
-        if status not in allowed_statuses:
+        if status not in Driver.STATUSES:
             raise ValidationError("Invalid driver status")
-
         self.__driver_status = status
 
 
-# =====================================================================
-# 3. DELIVERY
-# =====================================================================
-
 class Delivery:
 
-    def __init__(self, delivery_id, stock_out, vehicle,
-                 driver, destination):
-
+    def __init__(self, delivery_id, stock_out, vehicle, driver, destination):
         if not stock_out.is_released():
-            raise IllegalStateError(
-                "StockOut must be released before delivery"
-            )
-
+            raise IllegalStateError("The stock out must be processed before it is delivered")
+        if str(destination).strip() == "":
+            raise ValidationError("Destination cannot be empty")
         self.__delivery_id = delivery_id
         self.__stock_out = stock_out
         self.__vehicle = vehicle
         self.__driver = driver
         self.__destination = destination
-
         self.__departure_time = None
         self.__arrival_time = None
         self.__received_by = None
-
         self.__delivery_status = "Scheduled"
 
     @property
     def delivery_id(self):
         return self.__delivery_id
+
+    @property
+    def stock_out(self):
+        return self.__stock_out
 
     @property
     def vehicle(self):
@@ -165,152 +146,102 @@ class Delivery:
         return self.__driver
 
     @property
+    def destination(self):
+        return self.__destination
+
+    @property
+    def departure_time(self):
+        return self.__departure_time
+
+    @property
+    def arrival_time(self):
+        return self.__arrival_time
+
+    @property
+    def received_by(self):
+        return self.__received_by
+
+    @property
     def delivery_status(self):
         return self.__delivery_status
 
     def start_delivery(self, departure_time):
-
         if self.__delivery_status != "Scheduled":
-            raise IllegalStateError(
-                "Only scheduled deliveries can start"
-            )
-
-        if not isinstance(departure_time, datetime):
-            raise ValidationError("Departure time must be a datetime")
-
+            raise IllegalStateError("Only a Scheduled delivery can start")
         self.__departure_time = departure_time
         self.__delivery_status = "In transit"
 
-        return self.__delivery_status
-
     def complete_delivery(self, arrival_time, received_by):
-
         if self.__delivery_status != "In transit":
-            raise IllegalStateError(
-                "Delivery must be in transit before completion"
-            )
-
-        if not isinstance(arrival_time, datetime):
-            raise ValidationError("Arrival time must be a datetime")
-
+            raise IllegalStateError("Only a delivery In transit can be completed")
         if arrival_time <= self.__departure_time:
-            raise ValidationError(
-                "Arrival time must be after departure time"
-            )
-
-        if not received_by or not received_by.strip():
-            raise ValidationError("Receiver name cannot be empty")
-
+            raise ValidationError("Arrival must be after departure")
+        if str(received_by).strip() == "":
+            raise ValidationError("Received by cannot be empty")
         self.__arrival_time = arrival_time
         self.__received_by = received_by
         self.__delivery_status = "Delivered"
 
-        return self.__delivery_status
-
     def mark_failed(self):
-
         if self.__delivery_status != "In transit":
-            raise IllegalStateError(
-                "Only deliveries in transit can be marked as failed"
-            )
-
+            raise IllegalStateError("Only a delivery In transit can fail")
         self.__delivery_status = "Failed"
 
-        return self.__delivery_status
-
-
-# =====================================================================
-# 4. FLEET SERVICE
-# =====================================================================
 
 class FleetService:
 
     def __init__(self):
-
-        self.vehicles = {}
-        self.drivers = {}
-        self.deliveries = {}
+        self.__vehicles = {}
+        self.__drivers = {}
+        self.__deliveries = {}
 
     def add_vehicle(self, vehicle):
-
-        for existing_vehicle in self.vehicles.values():
-
-            if (existing_vehicle.registration_number ==
-                    vehicle.registration_number):
-
-                raise ValidationError(
-                    "Vehicle registration number already exists"
-                )
-
-        if vehicle.vehicle_id in self.vehicles:
-            raise ValidationError("Vehicle ID already exists")
-
-        self.vehicles[vehicle.vehicle_id] = vehicle
+        for v in self.__vehicles.values():
+            if v.registration_number == vehicle.registration_number:
+                raise ValidationError(f"Registration {vehicle.registration_number} already exists")
+        self.__vehicles[vehicle.vehicle_id] = vehicle
 
     def add_driver(self, driver):
+        self.__drivers[driver.driver_id] = driver
 
-        if driver.driver_id in self.drivers:
-            raise ValidationError("Driver ID already exists")
+    def list_vehicles(self):
+        return list(self.__vehicles.values())
 
-        self.drivers[driver.driver_id] = driver
+    def list_drivers(self):
+        return list(self.__drivers.values())
+
+    def list_deliveries(self):
+        return list(self.__deliveries.values())
 
     def check_eligibility(self, vehicle, driver, on_date):
-
         if not vehicle.is_available():
-            raise IllegalStateError("Vehicle is not available")
-
+            raise IllegalStateError(f"Vehicle {vehicle.registration_number} is not available")
         if not vehicle.is_insured(on_date):
-            raise IllegalStateError("Vehicle insurance has expired")
-
+            raise IllegalStateError(f"Vehicle {vehicle.registration_number} insurance has expired")
         if not driver.is_available():
-            raise IllegalStateError("Driver is not available")
-
+            raise IllegalStateError(f"Driver {driver.get_full_name()} is not available")
         if not driver.has_valid_permit(on_date):
-            raise IllegalStateError("Driver permit has expired")
-
-        return True
+            raise IllegalStateError(f"Driver {driver.get_full_name()} permit has expired")
 
     def schedule_delivery(self, stock_out, vehicle, driver, destination):
-
         self.check_eligibility(vehicle, driver, date.today())
-
-        delivery_id = f"DEL-{len(self.deliveries) + 1:03d}"
-
-        delivery = Delivery(
-            delivery_id,
-            stock_out,
-            vehicle,
-            driver,
-            destination
-        )
-
-        self.deliveries[delivery_id] = delivery
-
+        delivery_id = f"DEL-{len(self.__deliveries) + 1:03d}"
+        delivery = Delivery(delivery_id, stock_out, vehicle, driver, destination)
+        self.__deliveries[delivery_id] = delivery
         return delivery
 
     def start_delivery(self, delivery, departure_time):
-
-        self.check_eligibility(
-            delivery.vehicle,
-            delivery.driver,
-            departure_time.date()
-        )
-
-        result = delivery.start_delivery(departure_time)
-
+        self.check_eligibility(delivery.vehicle, delivery.driver, departure_time.date())
+        delivery.start_delivery(departure_time)
         delivery.vehicle.set_status("On delivery")
         delivery.driver.set_status("On delivery")
 
-        return result
-
     def complete_delivery(self, delivery, arrival_time, received_by):
-
-        result = delivery.complete_delivery(
-            arrival_time,
-            received_by
-        )
-
+        delivery.complete_delivery(arrival_time, received_by)
         delivery.vehicle.set_status("Available")
         delivery.driver.set_status("Available")
 
-        return result
+    def fail_delivery(self, delivery):
+        delivery.mark_failed()
+        delivery.vehicle.set_status("Available")
+        delivery.driver.set_status("Available")
