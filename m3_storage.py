@@ -1,9 +1,9 @@
 from errors import ValidationError, InsufficientStockError
 
 
-
+# =====================================================================
 # Product
-
+# =====================================================================
 class Product:
 
     def __init__(self, product_id, product_code, product_name, category, unit_price):
@@ -48,15 +48,21 @@ class Product:
             raise ValidationError("Price cannot be negative")
         self.__unit_price = new_price
 
-# Role
 
+# =====================================================================
+# Role
+# =====================================================================
 class Role:
 
-    def __init__(self, role_id, role_name):
+    def __init__(self, role_id, role_name, permissions=()):
         if role_name.strip() == "":
             raise ValidationError("Role name cannot be empty")
+        for permission in permissions:
+            if not isinstance(permission, str) or permission.strip() == "":
+                raise ValidationError("Each permission must be a non-empty word")
         self.__role_id = role_id
         self.__role_name = role_name
+        self.__permissions = tuple(permissions)       # a tuple cannot be changed after it is made
 
     @property
     def role_id(self):
@@ -66,12 +72,21 @@ class Role:
     def role_name(self):
         return self.__role_name
 
+    @property
+    def permissions(self):
+        return self.__permissions
+
     def get_role_name(self):
         return self.__role_name
 
+    def can(self, permission):
+        """True if this role is allowed to do the action called `permission`."""
+        return permission in self.__permissions
 
+
+# =====================================================================
 # Storage
-
+# =====================================================================
 class Storage:
 
     def __init__(self, product, quantity_available=0):
@@ -84,6 +99,8 @@ class Storage:
     def product(self):
         return self.__product
 
+    # No setter here, so nobody can write storage.quantity_available = 5.
+    # The quantity can only change through add_stock and remove_stock.
     @property
     def quantity_available(self):
         return self.__quantity_available
@@ -107,8 +124,9 @@ class Storage:
         return quantity <= self.__quantity_available
 
 
+# =====================================================================
 # User
-
+# =====================================================================
 class User:
 
     def __init__(self, user_id, username, role):
@@ -131,6 +149,9 @@ class User:
     @property
     def role(self):
         return self.__role
+
+    def can(self, permission):
+        return self.__role.can(permission)           # the user is allowed what their role is allowed
 
     def get_details(self):
         return f"{self.__username} ({self.__role.role_name})"
