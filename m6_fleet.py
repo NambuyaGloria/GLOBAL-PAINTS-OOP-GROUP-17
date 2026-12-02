@@ -1,9 +1,3 @@
-"""
-Fleet: vehicles, drivers and deliveries.
-
-Classes: Vehicle, Driver, Delivery, FleetService
-OOP: association (a Delivery links a StockOut, a Vehicle and a Driver).
-"""
 from datetime import date
 
 from errors import ValidationError, IllegalStateError
@@ -119,7 +113,6 @@ class Driver:
 
 
 class Delivery:
-    """Status order: Scheduled -> In transit -> Delivered (or Failed)."""
 
     def __init__(self, delivery_id, stock_out, vehicle, driver, destination):
         if not stock_out.is_released():
