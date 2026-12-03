@@ -17,6 +17,8 @@ class Supplier:
     def supplier_id(self):
         return self.__supplier_id
 
+
+
     @property
     def supplier_name(self):
         return self.__supplier_name
