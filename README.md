@@ -80,7 +80,7 @@
 | M4: Polymorphism | One loop (`process_all`) handles sales and transfers with no `isinstance` | `m5_distribution.py` | Adrian |
 | M5: Testing, data integrity, presentation | Unit tests, custom errors, state rules, live demo | `tests/`, `m6_fleet.py`, `main.py` | Elijah |
 
-## Explain the work
+## Explaination of the work
 
 **M1: design.** The system follows paint from order to delivery. A Requisition is approved, stock arrives, is inspected, is stored, is sold or transferred, and is delivered. Requisition owns its RequisitionItems and StockOut owns its StockOutItems (composition). Delivery is linked to a StockOut, a Vehicle and a Driver (association).
 
@@ -102,14 +102,4 @@ From the repository folder (use `python` or `python3`, or `py -3` on Windows):
 
 Result on final `main`: 147 tests run, OK, none skipped (confirm this again on `main` after the last merge and write the result here). The demo ends with stock 350 and three forbidden actions refused.
 
-## Corrections after review
 
-After the review we fixed the points below. Each one has a test in `tests/test_corrections.py`.
-
-- Receiving: the total received can never go above the quantity ordered, even across several deliveries.
-- Duplicates: two drivers or two vehicles cannot have the same id, and a vehicle cannot have the same permit twice.
-- Stock: a reserved status was added, and a stock-out can have only one active delivery at a time.
-- Cancel: a delivery can be cancelled and the stock is released correctly.
-- Errors: `PermissionDeniedError` was added to `errors.py` (the menu and `main.py` use it).
-- Merge fix: `Sheebah` (the finished `m1_procurement.py`) is merged into `main`, and the `tests/` folder is restored.
-- Known limit: vehicle carrying capacity is documented but not enforced.
